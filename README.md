@@ -1118,8 +1118,140 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- UI PILL CHÍNH (CHỈ CÓ AUTO FARM + ⚙️ + i) + ICON 27x27 KẸP MÀN HÌNH
+-- UI CHÍNH: MẪU 4 + DECO 4A XANH LÁ + ARCADE + ANIMATION MỌI NÚT
 -- ==========================================
+local GREEN_MAIN = Color3.fromRGB(0, 230, 120)
+local GREEN_BRIGHT = Color3.fromRGB(95, 255, 175)
+local GREEN_DARK_BG = Color3.fromRGB(10, 28, 19)
+local GREEN_BTN_ACTIVE = Color3.fromRGB(16, 56, 36)
+local BG_DARK = Color3.fromRGB(9, 15, 12)
+local CARD_DARK = Color3.fromRGB(12, 20, 16)
+local BTN_IDLE = Color3.fromRGB(18, 28, 23)
+
+local function attachButtonAnim(btn, opts)
+    opts = opts or {}
+    local baseSize = btn.Size
+    local pressScale = opts.pressScale or 0.93
+    local hoverScale = opts.hoverScale or 1.04
+
+    local function tweenSize(mult, dur)
+        local w = math.round(baseSize.X.Offset * mult)
+        local h = math.round(baseSize.Y.Offset * mult)
+        TweenService:Create(btn, TweenInfo.new(dur or 0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.new(baseSize.X.Scale, w, baseSize.Y.Scale, h)
+        }):Play()
+    end
+
+    btn.MouseEnter:Connect(function() tweenSize(hoverScale, 0.12) end)
+    btn.MouseLeave:Connect(function() tweenSize(1, 0.12) end)
+
+    btn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            tweenSize(pressScale, 0.07)
+        end
+    end)
+
+    btn.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            tweenSize(hoverScale, 0.12)
+            task.delay(0.14, function()
+                if btn and btn.Parent then
+                    tweenSize(1, 0.12)
+                end
+            end)
+        end
+    end)
+end
+
+local function applyGreenDeco4A(frame, baseZ)
+    local z = baseZ or (frame.ZIndex + 1)
+
+    local inner = Instance.new("Frame")
+    inner.Name = "Deco4A_Inner"
+    inner.Size = UDim2.new(1, -6, 1, -6)
+    inner.Position = UDim2.fromOffset(3, 3)
+    inner.BackgroundTransparency = 1
+    inner.BorderSizePixel = 0
+    inner.ZIndex = z
+    inner.Parent = frame
+    local cInner = Instance.new("UICorner")
+    cInner.CornerRadius = UDim.new(0, 10)
+    cInner.Parent = inner
+
+    local inStroke = Instance.new("UIStroke")
+    inStroke.Color = GREEN_BRIGHT
+    inStroke.Thickness = 0.85
+    inStroke.Transparency = 0.7
+    inStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    inStroke.Parent = inner
+
+    local topPulse = Instance.new("Frame")
+    topPulse.Name = "Deco4A_TopPulse"
+    topPulse.Size = UDim2.new(0.45, 0, 0, 2)
+    topPulse.Position = UDim2.new(0.275, 0, 0, 1)
+    topPulse.BackgroundColor3 = GREEN_MAIN
+    topPulse.BackgroundTransparency = 0.15
+    topPulse.BorderSizePixel = 0
+    topPulse.ZIndex = z + 1
+    topPulse.Parent = frame
+    local cTop = Instance.new("UICorner")
+    cTop.CornerRadius = UDim.new(0, 2)
+    cTop.Parent = topPulse
+
+    local leftTick = Instance.new("Frame")
+    leftTick.Name = "Deco4A_LeftTick"
+    leftTick.Size = UDim2.fromOffset(14, 2)
+    leftTick.Position = UDim2.new(0, 10, 1, -3)
+    leftTick.BackgroundColor3 = GREEN_BRIGHT
+    leftTick.BackgroundTransparency = 0.2
+    leftTick.BorderSizePixel = 0
+    leftTick.ZIndex = z + 1
+    leftTick.Parent = frame
+    local cLT = Instance.new("UICorner")
+    cLT.CornerRadius = UDim.new(0, 2)
+    cLT.Parent = leftTick
+
+    local rightTick = Instance.new("Frame")
+    rightTick.Name = "Deco4A_RightTick"
+    rightTick.Size = UDim2.fromOffset(14, 2)
+    rightTick.Position = UDim2.new(1, -24, 1, -3)
+    rightTick.BackgroundColor3 = GREEN_BRIGHT
+    rightTick.BackgroundTransparency = 0.2
+    rightTick.BorderSizePixel = 0
+    rightTick.ZIndex = z + 1
+    rightTick.Parent = frame
+    local cRT = Instance.new("UICorner")
+    cRT.CornerRadius = UDim.new(0, 2)
+    cRT.Parent = rightTick
+
+    task.spawn(function()
+        while frame and frame.Parent do
+            if frame.Visible then
+                TweenService:Create(topPulse, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                    Size = UDim2.new(0.75, 0, 0, 2),
+                    Position = UDim2.new(0.125, 0, 0, 1),
+                    BackgroundTransparency = 0.05
+                }):Play()
+                TweenService:Create(inStroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                    Transparency = 0.4
+                }):Play()
+                task.wait(1.15)
+                TweenService:Create(topPulse, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                    Size = UDim2.new(0.35, 0, 0, 2),
+                    Position = UDim2.new(0.325, 0, 0, 1),
+                    BackgroundTransparency = 0.45
+                }):Play()
+                TweenService:Create(inStroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                    Transparency = 0.72
+                }):Play()
+                task.wait(1.15)
+            else
+                task.wait(0.3)
+            end
+        end
+    end)
+end
+
 local uiInitOk, uiInitErr = pcall(function()
     for _, name in ipairs({
         "AutoObby_GodAlways",
@@ -1148,8 +1280,8 @@ local uiInitOk, uiInitErr = pcall(function()
 
     local function addStroke(obj, radius, color, thickness)
         local st = Instance.new("UIStroke")
-        st.Color = color or Color3.fromRGB(255, 25, 35)
-        st.Thickness = thickness or 1
+        st.Color = color or GREEN_MAIN
+        st.Thickness = thickness or 1.4
         st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         st.LineJoinMode = Enum.LineJoinMode.Round
         st.Parent = obj
@@ -1173,7 +1305,6 @@ local uiInitOk, uiInitErr = pcall(function()
         return (vp.X - w) * 0.5 + (dx or 0), (vp.Y - h) * 0.5 + (dy or 0)
     end
 
-    -- Khóa chỉ cho phép 1 UI duy nhất được kéo tại một thời điểm
     local activeDragTarget = nil
     local activeDragInput = nil
     local activeDragStartInputPos = nil
@@ -1223,7 +1354,6 @@ local uiInitOk, uiInitErr = pcall(function()
         if not dragTarget or not dragHandle then return end
 
         dragHandle.InputBegan:Connect(function(input)
-            -- Nếu đang có UI khác được kéo thì bỏ qua hoàn toàn để tay lỡ quẹt không kéo theo UI khác
             if activeDragTarget ~= nil and activeDragTarget ~= dragTarget then
                 return
             end
@@ -1256,67 +1386,44 @@ local uiInitOk, uiInitErr = pcall(function()
         makeDraggable(target, handle)
     end
 
-    local function redDots(parent)
-        task.spawn(function()
-            while parent and parent.Parent do
-                pcall(function()
-                    if parent.Visible and not afkModeEnabled then
-                        local dot = Instance.new("Frame", parent)
-                        dot.Size = UDim2.fromOffset(2, 2)
-                        dot.Position = UDim2.fromScale(math.random(), math.random())
-                        dot.BackgroundColor3 = Color3.fromRGB(255, 30, 30)
-                        dot.BorderSizePixel = 0
-                        dot.ZIndex = parent.ZIndex + 1
-                        TweenService:Create(dot, TweenInfo.new(2), {
-                            Position = UDim2.fromScale(math.random(), math.random()),
-                            BackgroundTransparency = 1
-                        }):Play()
-                        Debris:AddItem(dot, 2)
-                    end
-                end)
-                task.wait(0.18)
-            end
-        end)
-    end
-
     local uiShown = true
     local settingsDesiredVisible = false
     local infoDesiredVisible = false
 
-    -- Bảng i (Info Board) - spawn giữa màn hình
+    -- Bảng i (Info Board) - Xanh lá + Arcade + Deco 4A
     local infoPanel = Instance.new("TextButton", Gui)
     infoPanel.Size = UDim2.fromOffset(310, 175)
     do
         local ix, iy = centerOffset(310, 175, 40, 0)
         infoPanel.Position = clampToScreen(infoPanel, ix, iy)
     end
-    infoPanel.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
-    infoPanel.BackgroundTransparency = 0.08
+    infoPanel.BackgroundColor3 = BG_DARK
+    infoPanel.BackgroundTransparency = 0.06
     infoPanel.BorderSizePixel = 0
     infoPanel.Text = ""
     infoPanel.AutoButtonColor = false
     infoPanel.Visible = false
     infoPanel.ZIndex = 120
-    addStroke(infoPanel, 12, Color3.fromRGB(255, 25, 35), 1)
-    redDots(infoPanel)
+    addStroke(infoPanel, 12, GREEN_MAIN, 1.4)
+    applyGreenDeco4A(infoPanel, 121)
     makeDragClamped(infoPanel, infoPanel)
 
     local infoLbl = Instance.new("TextLabel", infoPanel)
-    infoLbl.Size = UDim2.new(1, -20, 1, -20)
-    infoLbl.Position = UDim2.fromOffset(10, 10)
+    infoLbl.Size = UDim2.new(1, -24, 1, -24)
+    infoLbl.Position = UDim2.fromOffset(12, 12)
     infoLbl.BackgroundTransparency = 1
     infoLbl.Text = "-INFO BOARD-\n-Version 1.2 beta (VIP+🐧) 01 Fix Syntax-\n+ Fixed syntax typo error in protection toggle\n+ Golden Hour Shader V15 ready\n+ Stable Execution on Delta Mobile\n\n(Chạm bảng để đóng)"
-    infoLbl.TextColor3 = Color3.new(1, 1, 1)
-    infoLbl.Font = Enum.Font.GothamMedium
-    infoLbl.TextSize = 12
+    infoLbl.TextColor3 = GREEN_BRIGHT
+    infoLbl.Font = Enum.Font.Arcade
+    infoLbl.TextSize = 10
     infoLbl.TextWrapped = true
-    infoLbl.ZIndex = 121
+    infoLbl.ZIndex = 123
     infoPanel.MouseButton1Click:Connect(function()
         infoDesiredVisible = false
         infoPanel.Visible = false
     end)
 
-    -- Bảng ⚙️ (Settings chứa toàn bộ tính năng còn lại) - spawn giữa màn hình, 1 lớp nền chính + bo góc khít viền đỏ
+    -- Bảng ⚙️ (Settings) - Xanh lá + Arcade + Deco 4A
     local settingsPanel = Instance.new("Frame", Gui)
     settingsPanel.Size = UDim2.fromOffset(232, 236)
     do
@@ -1328,62 +1435,56 @@ local uiInitOk, uiInitErr = pcall(function()
     settingsPanel.ClipsDescendants = false
     settingsPanel.Visible = false
     settingsPanel.ZIndex = 100
-    addStroke(settingsPanel, 12, Color3.fromRGB(255, 25, 35), 1)
+    addStroke(settingsPanel, 12, GREEN_MAIN, 1.4)
 
     local sBg = Instance.new("Frame", settingsPanel)
     sBg.Name = "sBg"
     sBg.Size = UDim2.new(1, 0, 1, 0)
     sBg.Position = UDim2.fromOffset(0, 0)
-    sBg.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
-    sBg.BackgroundTransparency = 0
+    sBg.BackgroundColor3 = BG_DARK
+    sBg.BackgroundTransparency = 0.06
     sBg.BorderSizePixel = 0
     sBg.ClipsDescendants = true
     sBg.ZIndex = 100
     corner(sBg, 12)
 
-    redDots(sBg)
+    applyGreenDeco4A(sBg, 101)
     makeDragClamped(settingsPanel, settingsPanel)
 
     local sHead = Instance.new("Frame", sBg)
     sHead.Name = "sHead"
-    sHead.Size = UDim2.new(1, 0, 0, 28)
-    sHead.Position = UDim2.fromOffset(0, 0)
-    sHead.BackgroundColor3 = Color3.fromRGB(24, 10, 13)
+    sHead.Size = UDim2.new(1, -16, 0, 28)
+    sHead.Position = UDim2.fromOffset(8, 6)
+    sHead.BackgroundColor3 = GREEN_DARK_BG
     sHead.BorderSizePixel = 0
     sHead.ClipsDescendants = true
-    sHead.ZIndex = 102
-    corner(sHead, 12)
-
-    local sHeadBottomFill = Instance.new("Frame", sHead)
-    sHeadBottomFill.Name = "sHeadBottomFill"
-    sHeadBottomFill.Size = UDim2.new(1, 0, 0, 12)
-    sHeadBottomFill.Position = UDim2.new(0, 0, 1, -12)
-    sHeadBottomFill.BackgroundColor3 = Color3.fromRGB(24, 10, 13)
-    sHeadBottomFill.BorderSizePixel = 0
-    sHeadBottomFill.ZIndex = 102
+    sHead.ZIndex = 103
+    corner(sHead, 7)
 
     local sTitle = Instance.new("TextLabel", sHead)
     sTitle.Size = UDim2.new(1, -34, 1, 0)
-    sTitle.Position = UDim2.fromOffset(10, 0)
+    sTitle.Position = UDim2.fromOffset(8, 0)
     sTitle.BackgroundTransparency = 1
-    sTitle.Text = "⚙️ SETTINGS"
-    sTitle.TextColor3 = Color3.fromRGB(255, 65, 65)
-    sTitle.Font = Enum.Font.GothamBlack
-    sTitle.TextSize = 11
+    sTitle.Text = "SETTINGS"
+    sTitle.TextColor3 = GREEN_MAIN
+    sTitle.Font = Enum.Font.Arcade
+    sTitle.TextSize = 10
     sTitle.TextXAlignment = Enum.TextXAlignment.Left
-    sTitle.ZIndex = 103
+    sTitle.ZIndex = 104
 
     local sClose = Instance.new("TextButton", sHead)
     sClose.Size = UDim2.fromOffset(20, 20)
-    sClose.Position = UDim2.new(1, -24, 0, 4)
-    sClose.BackgroundColor3 = Color3.fromRGB(40, 14, 18)
+    sClose.Position = UDim2.new(1, -23, 0.5, -10)
+    sClose.BackgroundColor3 = BTN_IDLE
     sClose.BorderSizePixel = 0
-    sClose.Text = "×"
-    sClose.TextColor3 = Color3.new(1, 1, 1)
-    sClose.Font = Enum.Font.GothamBold
-    sClose.TextSize = 13
-    sClose.ZIndex = 104
-    corner(sClose, 6)
+    sClose.Text = "X"
+    sClose.TextColor3 = GREEN_BRIGHT
+    sClose.Font = Enum.Font.Arcade
+    sClose.TextSize = 10
+    sClose.AutoButtonColor = false
+    sClose.ZIndex = 105
+    corner(sClose, 5)
+    attachButtonAnim(sClose)
     sClose.MouseButton1Click:Connect(function()
         settingsDesiredVisible = false
         settingsPanel.Visible = false
@@ -1391,14 +1492,14 @@ local uiInitOk, uiInitErr = pcall(function()
 
     local sScroll = Instance.new("ScrollingFrame", sBg)
     sScroll.Name = "sScroll"
-    sScroll.Size = UDim2.new(1, -12, 1, -36)
-    sScroll.Position = UDim2.fromOffset(6, 32)
+    sScroll.Size = UDim2.new(1, -16, 1, -44)
+    sScroll.Position = UDim2.fromOffset(8, 38)
     sScroll.BackgroundTransparency = 1
     sScroll.BorderSizePixel = 0
     sScroll.ScrollBarThickness = 2
-    sScroll.ScrollBarImageColor3 = Color3.fromRGB(255, 30, 30)
+    sScroll.ScrollBarImageColor3 = GREEN_MAIN
     sScroll.CanvasSize = UDim2.new(0, 0, 0, 345)
-    sScroll.ZIndex = 102
+    sScroll.ZIndex = 103
 
     local sList = Instance.new("UIListLayout", sScroll)
     sList.Padding = UDim.new(0, 4)
@@ -1406,37 +1507,44 @@ local uiInitOk, uiInitErr = pcall(function()
     local function addSettingToggle(labelText, initVal, onToggle)
         local btn = Instance.new("TextButton", sScroll)
         btn.Size = UDim2.new(1, -4, 0, 25)
-        btn.BackgroundColor3 = initVal and Color3.fromRGB(28, 42, 34) or Color3.fromRGB(22, 22, 27)
+        btn.BackgroundColor3 = initVal and GREEN_BTN_ACTIVE or BTN_IDLE
         btn.BorderSizePixel = 0
         btn.Text = ""
         btn.AutoButtonColor = false
-        btn.ZIndex = 103
+        btn.ZIndex = 104
         corner(btn, 7)
 
         local lbl = Instance.new("TextLabel", btn)
         lbl.Size = UDim2.new(1, -44, 1, 0)
         lbl.Position = UDim2.fromOffset(8, 0)
         lbl.BackgroundTransparency = 1
-        lbl.Text = labelText
-        lbl.TextColor3 = Color3.fromRGB(230, 230, 235)
-        lbl.Font = Enum.Font.GothamBold
-        lbl.TextSize = 10
+        lbl.Text = string.upper(labelText)
+        lbl.TextColor3 = initVal and GREEN_BRIGHT or Color3.fromRGB(215, 250, 230)
+        lbl.Font = Enum.Font.Arcade
+        lbl.TextSize = 9
         lbl.TextXAlignment = Enum.TextXAlignment.Left
-        lbl.ZIndex = 104
+        lbl.ZIndex = 105
 
         local dot = Instance.new("Frame", btn)
         dot.Size = UDim2.fromOffset(10, 10)
         dot.Position = UDim2.new(1, -18, 0.5, -5)
-        dot.BackgroundColor3 = initVal and Color3.fromRGB(0, 230, 120) or Color3.fromRGB(70, 70, 78)
+        dot.BackgroundColor3 = initVal and GREEN_MAIN or Color3.fromRGB(35, 70, 52)
         dot.BorderSizePixel = 0
-        dot.ZIndex = 105
+        dot.ZIndex = 106
         corner(dot, 5)
+
+        attachButtonAnim(btn)
 
         local state = initVal
         btn.Activated:Connect(function()
             state = not state
-            dot.BackgroundColor3 = state and Color3.fromRGB(0, 230, 120) or Color3.fromRGB(70, 70, 78)
-            btn.BackgroundColor3 = state and Color3.fromRGB(28, 42, 34) or Color3.fromRGB(22, 22, 27)
+            TweenService:Create(dot, TweenInfo.new(0.15), {
+                BackgroundColor3 = state and GREEN_MAIN or Color3.fromRGB(35, 70, 52)
+            }):Play()
+            TweenService:Create(btn, TweenInfo.new(0.15), {
+                BackgroundColor3 = state and GREEN_BTN_ACTIVE or BTN_IDLE
+            }):Play()
+            lbl.TextColor3 = state and GREEN_BRIGHT or Color3.fromRGB(215, 250, 230)
             pcall(onToggle, state)
         end)
     end
@@ -1444,15 +1552,16 @@ local uiInitOk, uiInitErr = pcall(function()
     local function addSettingAction(labelText, onClick)
         local btn = Instance.new("TextButton", sScroll)
         btn.Size = UDim2.new(1, -4, 0, 25)
-        btn.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+        btn.BackgroundColor3 = BTN_IDLE
         btn.BorderSizePixel = 0
-        btn.Text = labelText
-        btn.TextColor3 = Color3.fromRGB(235, 235, 240)
-        btn.Font = Enum.Font.GothamBold
-        btn.TextSize = 10
+        btn.Text = string.upper(labelText)
+        btn.TextColor3 = GREEN_BRIGHT
+        btn.Font = Enum.Font.Arcade
+        btn.TextSize = 9
         btn.AutoButtonColor = false
-        btn.ZIndex = 103
+        btn.ZIndex = 104
         corner(btn, 7)
+        attachButtonAnim(btn)
         btn.Activated:Connect(function() pcall(onClick, btn) end)
         return btn
     end
@@ -1482,50 +1591,57 @@ local uiInitOk, uiInitErr = pcall(function()
     local flyBtn = addSettingAction("Fly Speed (20-70): " .. tostring(currentFlySpeed), nil)
     flyBtn.Activated:Connect(function()
         currentFlySpeed = (currentFlySpeed >= 70) and 20 or (currentFlySpeed + 5)
-        flyBtn.Text = "Fly Speed (20-70): " .. tostring(currentFlySpeed)
+        flyBtn.Text = "FLY SPEED (20-70): " .. tostring(currentFlySpeed)
     end)
 
     addSettingAction("FC Speed (40-100): " .. tostring(freeCamSpeed), function(btn)
         freeCamSpeed = (freeCamSpeed >= 100) and 40 or (freeCamSpeed + 20)
-        btn.Text = "FC Speed (40-100): " .. tostring(freeCamSpeed)
+        btn.Text = "FC SPEED (40-100): " .. tostring(freeCamSpeed)
     end)
 
     addSettingAction("Rejoin Server", function() autoRejoin() end)
 
-    -- Thanh Pill chính: CHỈ CÓ Auto Farm + ⚙️ + i - thêm khoảng trống phía trên để dễ kéo
+    -- Thanh Pill chính: Xanh lá + Arcade + Deco 4A + Animation mọi nút
     local pillBar = Instance.new("Frame", Gui)
-    pillBar.Size = UDim2.fromOffset(186, 48)
+    pillBar.Size = UDim2.fromOffset(204, 48)
     do
-        local px, py = centerOffset(186, 48, -110, 0)
+        local px, py = centerOffset(204, 48, -110, 0)
         pillBar.Position = clampToScreen(pillBar, px, py)
     end
-    pillBar.BackgroundColor3 = Color3.fromRGB(13, 13, 15)
+    pillBar.BackgroundColor3 = BG_DARK
+    pillBar.BackgroundTransparency = 0.06
     pillBar.BorderSizePixel = 0
     pillBar.ZIndex = 40
-    addStroke(pillBar, 19, Color3.fromRGB(255, 25, 35), 1)
-    redDots(pillBar)
+    addStroke(pillBar, 12, GREEN_MAIN, 1.4)
+    applyGreenDeco4A(pillBar, 41)
     makeDragClamped(pillBar, pillBar)
 
     local farmBtn = Instance.new("TextButton", pillBar)
-    farmBtn.Size = UDim2.fromOffset(112, 26)
-    farmBtn.Position = UDim2.fromOffset(6, 15)
-    farmBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    farmBtn.Size = UDim2.fromOffset(124, 26)
+    farmBtn.Position = UDim2.fromOffset(8, 15)
+    farmBtn.BackgroundColor3 = BTN_IDLE
     farmBtn.BorderSizePixel = 0
-    farmBtn.Text = "Auto Farm"
-    farmBtn.TextColor3 = Color3.new(1, 1, 1)
-    farmBtn.Font = Enum.Font.GothamBold
-    farmBtn.TextSize = 11
+    farmBtn.Text = "AUTO FARM"
+    farmBtn.TextColor3 = GREEN_BRIGHT
+    farmBtn.Font = Enum.Font.Arcade
+    farmBtn.TextSize = 10
     farmBtn.AutoButtonColor = false
-    farmBtn.ZIndex = 42
-    corner(farmBtn, 13)
+    farmBtn.ZIndex = 44
+    corner(farmBtn, 7)
+    local farmStroke = addStroke(farmBtn, 7, GREEN_MAIN, 0.9)
+    attachButtonAnim(farmBtn)
 
     onFarmStateChanged = function(isOn)
         if isOn then
-            farmBtn.BackgroundColor3 = Color3.fromRGB(220, 25, 35)
+            TweenService:Create(farmBtn, TweenInfo.new(0.15), { BackgroundColor3 = GREEN_BTN_ACTIVE }):Play()
+            TweenService:Create(farmStroke, TweenInfo.new(0.15), { Color = GREEN_BRIGHT }):Play()
+            farmBtn.Text = "FARMING: ON"
             farmBtn.TextColor3 = Color3.new(1, 1, 1)
         else
-            farmBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-            farmBtn.TextColor3 = Color3.new(1, 1, 1)
+            TweenService:Create(farmBtn, TweenInfo.new(0.15), { BackgroundColor3 = BTN_IDLE }):Play()
+            TweenService:Create(farmStroke, TweenInfo.new(0.15), { Color = GREEN_MAIN }):Play()
+            farmBtn.Text = "AUTO FARM"
+            farmBtn.TextColor3 = GREEN_BRIGHT
         end
     end
 
@@ -1534,55 +1650,64 @@ local uiInitOk, uiInitErr = pcall(function()
     end)
 
     local btnGear = Instance.new("TextButton", pillBar)
-    btnGear.Size = UDim2.fromOffset(26, 26)
-    btnGear.Position = UDim2.new(1, -58, 0, 15)
-    btnGear.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
+    btnGear.Size = UDim2.fromOffset(27, 27)
+    btnGear.Position = UDim2.new(1, -64, 0, 15)
+    btnGear.BackgroundColor3 = BTN_IDLE
     btnGear.BorderSizePixel = 0
-    btnGear.Text = "⚙️"
-    btnGear.TextSize = 12
-    btnGear.ZIndex = 42
-    corner(btnGear, 13)
+    btnGear.Text = "C"
+    btnGear.TextColor3 = GREEN_MAIN
+    btnGear.Font = Enum.Font.Arcade
+    btnGear.TextSize = 10
+    btnGear.AutoButtonColor = false
+    btnGear.ZIndex = 44
+    corner(btnGear, 7)
+    addStroke(btnGear, 7, GREEN_MAIN, 0.85)
+    attachButtonAnim(btnGear)
     btnGear.MouseButton1Click:Connect(function()
         settingsDesiredVisible = not settingsDesiredVisible
         settingsPanel.Visible = uiShown and settingsDesiredVisible
     end)
 
     local btnInfo = Instance.new("TextButton", pillBar)
-    btnInfo.Size = UDim2.fromOffset(26, 26)
-    btnInfo.Position = UDim2.new(1, -31, 0, 15)
-    btnInfo.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
+    btnInfo.Size = UDim2.fromOffset(27, 27)
+    btnInfo.Position = UDim2.new(1, -34, 0, 15)
+    btnInfo.BackgroundColor3 = BTN_IDLE
     btnInfo.BorderSizePixel = 0
-    btnInfo.Text = "i"
-    btnInfo.TextColor3 = Color3.fromRGB(255, 70, 70)
-    btnInfo.Font = Enum.Font.GothamBlack
-    btnInfo.TextSize = 12
-    btnInfo.ZIndex = 42
-    corner(btnInfo, 13)
+    btnInfo.Text = "I"
+    btnInfo.TextColor3 = GREEN_BRIGHT
+    btnInfo.Font = Enum.Font.Arcade
+    btnInfo.TextSize = 10
+    btnInfo.AutoButtonColor = false
+    btnInfo.ZIndex = 44
+    corner(btnInfo, 7)
+    addStroke(btnInfo, 7, GREEN_BRIGHT, 0.85)
+    attachButtonAnim(btnInfo)
     btnInfo.MouseButton1Click:Connect(function()
         infoDesiredVisible = not infoDesiredVisible
         infoPanel.Visible = uiShown and infoDesiredVisible
     end)
 
-    -- Icon thu nhỏ bằng 1/2 (27x27) có giới hạn trong màn hình
+    -- Icon thu nhỏ 27x27 Xanh lá + Arcade + Animation
     local toggleIcon = Instance.new("TextButton")
     toggleIcon.Name = "MegaHackToggle"
     toggleIcon.Size = UDim2.fromOffset(27, 27)
-    toggleIcon.BackgroundColor3 = Color3.fromRGB(14, 14, 16)
+    toggleIcon.BackgroundColor3 = BG_DARK
     toggleIcon.BorderSizePixel = 0
     toggleIcon.Text = ""
     toggleIcon.AutoButtonColor = false
     toggleIcon.ZIndex = 300
     toggleIcon.Parent = Gui
     toggleIcon.Position = clampToScreen(toggleIcon, 16, 170)
-    addStroke(toggleIcon, 7, Color3.fromRGB(255, 0, 40), 1.5)
+    addStroke(toggleIcon, 7, GREEN_MAIN, 1.5)
+    attachButtonAnim(toggleIcon)
 
     local iconTxt = Instance.new("TextLabel", toggleIcon)
     iconTxt.Size = UDim2.new(1, -2, 0, 17)
     iconTxt.Position = UDim2.fromOffset(1, 3)
     iconTxt.BackgroundTransparency = 1
     iconTxt.Text = "MEGA\nHACK"
-    iconTxt.TextColor3 = Color3.fromRGB(255, 45, 45)
-    iconTxt.Font = Enum.Font.GothamBlack
+    iconTxt.TextColor3 = GREEN_BRIGHT
+    iconTxt.Font = Enum.Font.Arcade
     iconTxt.TextSize = 6
     pcall(function() iconTxt.LineHeight = 0.9 end)
     iconTxt.ZIndex = 302
@@ -1590,7 +1715,7 @@ local uiInitOk, uiInitErr = pcall(function()
     local iconBar = Instance.new("Frame", toggleIcon)
     iconBar.Size = UDim2.fromOffset(15, 2)
     iconBar.Position = UDim2.new(0.5, -7.5, 0, 22)
-    iconBar.BackgroundColor3 = Color3.fromRGB(0, 230, 120)
+    iconBar.BackgroundColor3 = GREEN_MAIN
     iconBar.BorderSizePixel = 0
     iconBar.ZIndex = 302
     corner(iconBar, 2)
@@ -1612,7 +1737,7 @@ local uiInitOk, uiInitErr = pcall(function()
                 tapStart = nil
                 if dist <= 6 then
                     uiShown = not uiShown
-                    iconBar.BackgroundColor3 = uiShown and Color3.fromRGB(0, 230, 120) or Color3.fromRGB(255, 35, 35)
+                    iconBar.BackgroundColor3 = uiShown and GREEN_MAIN or Color3.fromRGB(255, 35, 35)
                     pillBar.Visible = uiShown
                     settingsPanel.Visible = uiShown and settingsDesiredVisible
                     infoPanel.Visible = uiShown and infoDesiredVisible
@@ -1627,87 +1752,189 @@ if not uiInitOk then
     releaseScriptLock()
 end
 
+-- ==========================================
+-- LOADING SCREEN MẪU 8 (FULL MÀN HÌNH XANH LÁ - 3S)
+-- ==========================================
 local function createLoadingScreen()
     pcall(function()
         local gui = Instance.new("ScreenGui", PlayerGui)
         gui.Name = "Loading_ChienDo"
-        gui.DisplayOrder = 999
+        gui.ResetOnSpawn = false
+        gui.IgnoreGuiInset = true
+        gui.DisplayOrder = 2147483647
 
-        local bg = Instance.new("Frame", gui)
-        bg.Size = UDim2.new(1, 0, 1, 0)
-        bg.BackgroundColor3 = Color3.new(0, 0, 0)
-        bg.BackgroundTransparency = 0.2
-        bg.BorderSizePixel = 0
+        local fullBg = Instance.new("Frame", gui)
+        fullBg.Size = UDim2.fromScale(1, 1)
+        fullBg.Position = UDim2.fromScale(0, 0)
+        fullBg.BackgroundColor3 = BG_DARK
+        fullBg.BackgroundTransparency = 0
+        fullBg.BorderSizePixel = 0
+        fullBg.ClipsDescendants = true
+        fullBg.ZIndex = 10
 
-        local c = Instance.new("Frame", bg)
-        c.Size = UDim2.new(0, 600, 0, 100)
-        c.Position = UDim2.new(0.5, -300, 0.5, -50)
-        c.BackgroundTransparency = 1
+        local outerFrame = Instance.new("Frame", fullBg)
+        outerFrame.Size = UDim2.new(1, -16, 1, -16)
+        outerFrame.Position = UDim2.fromOffset(8, 8)
+        outerFrame.BackgroundTransparency = 1
+        outerFrame.ZIndex = 13
+        Instance.new("UICorner", outerFrame).CornerRadius = UDim.new(0, 12)
+        local oStroke = Instance.new("UIStroke", outerFrame)
+        oStroke.Color = GREEN_MAIN
+        oStroke.Thickness = 2
+        oStroke.Transparency = 0.1
 
-        local tc = Instance.new("Frame", c)
-        tc.Size = UDim2.new(1, 0, 0, 60)
-        tc.BackgroundTransparency = 1
+        local innerFrame = Instance.new("Frame", fullBg)
+        innerFrame.Size = UDim2.new(1, -28, 1, -28)
+        innerFrame.Position = UDim2.fromOffset(14, 14)
+        innerFrame.BackgroundTransparency = 1
+        innerFrame.ZIndex = 13
+        Instance.new("UICorner", innerFrame).CornerRadius = UDim.new(0, 10)
+        local iStroke = Instance.new("UIStroke", innerFrame)
+        iStroke.Color = GREEN_BRIGHT
+        iStroke.Thickness = 1
+        iStroke.Transparency = 0.55
 
-        local l = Instance.new("UIListLayout", tc)
-        l.FillDirection = Enum.FillDirection.Horizontal
-        l.HorizontalAlignment = Enum.HorizontalAlignment.Center
-        l.VerticalAlignment = Enum.VerticalAlignment.Center
+        local leftShutter = Instance.new("Frame", fullBg)
+        leftShutter.Size = UDim2.fromScale(0.5, 1)
+        leftShutter.Position = UDim2.fromScale(0, 0)
+        leftShutter.BackgroundColor3 = Color3.fromRGB(8, 18, 13)
+        leftShutter.BorderSizePixel = 0
+        leftShutter.ZIndex = 11
+        local lsStroke = Instance.new("UIStroke", leftShutter)
+        lsStroke.Color = GREEN_MAIN
+        lsStroke.Thickness = 1.5
+        lsStroke.Transparency = 0.3
 
-        local sub = Instance.new("TextLabel", c)
-        sub.Size = UDim2.new(1, 0, 0, 30)
-        sub.Position = UDim2.new(0, 0, 0, 65)
-        sub.BackgroundTransparency = 1
-        sub.Text = "Owner TikTok: chiendo_not_chiendo"
-        sub.TextColor3 = Color3.fromRGB(180, 180, 180)
-        sub.Font = Enum.Font.Gotham
-        sub.TextSize = 16
-        sub.TextTransparency = 1
+        local rightShutter = Instance.new("Frame", fullBg)
+        rightShutter.Size = UDim2.fromScale(0.5, 1)
+        rightShutter.Position = UDim2.fromScale(0.5, 0)
+        rightShutter.BackgroundColor3 = Color3.fromRGB(8, 18, 13)
+        rightShutter.BorderSizePixel = 0
+        rightShutter.ZIndex = 11
+        local rsStroke = Instance.new("UIStroke", rightShutter)
+        rsStroke.Color = GREEN_BRIGHT
+        rsStroke.Thickness = 1.5
+        rsStroke.Transparency = 0.3
+
+        local centerHolder = Instance.new("Frame", fullBg)
+        centerHolder.Size = UDim2.fromOffset(420, 190)
+        centerHolder.Position = UDim2.new(0.5, -210, 0.5, -95)
+        centerHolder.BackgroundColor3 = CARD_DARK
+        centerHolder.BackgroundTransparency = 0.12
+        centerHolder.BorderSizePixel = 0
+        centerHolder.ZIndex = 20
+        Instance.new("UICorner", centerHolder).CornerRadius = UDim.new(0, 14)
+        local cStroke = Instance.new("UIStroke", centerHolder)
+        cStroke.Color = GREEN_MAIN
+        cStroke.Thickness = 1.8
+
+        local leftTick = Instance.new("Frame", centerHolder)
+        leftTick.Size = UDim2.fromOffset(18, 3)
+        leftTick.Position = UDim2.new(0, 14, 1, -4)
+        leftTick.BackgroundColor3 = GREEN_BRIGHT
+        leftTick.BorderSizePixel = 0
+        leftTick.ZIndex = 22
+        Instance.new("UICorner", leftTick).CornerRadius = UDim.new(0, 2)
+
+        local rightTick = Instance.new("Frame", centerHolder)
+        rightTick.Size = UDim2.fromOffset(18, 3)
+        rightTick.Position = UDim2.new(1, -32, 1, -4)
+        rightTick.BackgroundColor3 = GREEN_BRIGHT
+        rightTick.BorderSizePixel = 0
+        rightTick.ZIndex = 22
+        Instance.new("UICorner", rightTick).CornerRadius = UDim.new(0, 2)
+
+        local tagLbl = Instance.new("TextLabel", centerHolder)
+        tagLbl.Size = UDim2.new(1, -28, 0, 24)
+        tagLbl.Position = UDim2.fromOffset(14, 16)
+        tagLbl.BackgroundTransparency = 1
+        tagLbl.Text = "08 • SPLIT SHUTTER REVEAL"
+        tagLbl.TextColor3 = GREEN_BRIGHT
+        tagLbl.Font = Enum.Font.Arcade
+        tagLbl.TextSize = 12
+        tagLbl.TextXAlignment = Enum.TextXAlignment.Left
+        tagLbl.ZIndex = 25
+
+        local mainLbl = Instance.new("TextLabel", centerHolder)
+        mainLbl.Size = UDim2.new(1, -28, 0, 44)
+        mainLbl.Position = UDim2.fromOffset(14, 48)
+        mainLbl.BackgroundTransparency = 1
+        mainLbl.Text = "OBBY FOR UGC • VIP PRO+"
+        mainLbl.TextColor3 = Color3.new(1, 1, 1)
+        mainLbl.Font = Enum.Font.Arcade
+        mainLbl.TextSize = 18
+        mainLbl.ZIndex = 25
+
+        local pctLbl = Instance.new("TextLabel", centerHolder)
+        pctLbl.Size = UDim2.new(1, -28, 0, 22)
+        pctLbl.Position = UDim2.fromOffset(14, 98)
+        pctLbl.BackgroundTransparency = 1
+        pctLbl.Text = "INITIALIZING SYSTEM... 0%"
+        pctLbl.TextColor3 = GREEN_MAIN
+        pctLbl.Font = Enum.Font.Arcade
+        pctLbl.TextSize = 11
+        pctLbl.ZIndex = 25
+
+        local barBg = Instance.new("Frame", centerHolder)
+        barBg.Size = UDim2.new(1, -36, 0, 14)
+        barBg.Position = UDim2.fromOffset(18, 134)
+        barBg.BackgroundColor3 = BTN_IDLE
+        barBg.BorderSizePixel = 0
+        barBg.ZIndex = 25
+        Instance.new("UICorner", barBg).CornerRadius = UDim.new(0, 6)
+        local bStroke = Instance.new("UIStroke", barBg)
+        bStroke.Color = GREEN_MAIN
+        bStroke.Thickness = 1.1
+        bStroke.Transparency = 0.25
+
+        local barFill = Instance.new("Frame", barBg)
+        barFill.Size = UDim2.new(0, 0, 1, 0)
+        barFill.BackgroundColor3 = GREEN_MAIN
+        barFill.BorderSizePixel = 0
+        barFill.ZIndex = 26
+        Instance.new("UICorner", barFill).CornerRadius = UDim.new(0, 6)
+
+        local footerLbl = Instance.new("TextLabel", fullBg)
+        footerLbl.Size = UDim2.new(1, 0, 0, 20)
+        footerLbl.Position = UDim2.new(0, 0, 1, -34)
+        footerLbl.BackgroundTransparency = 1
+        footerLbl.Text = "OWNER TIKTOK : CHIENDO_NOT_CHIENDO"
+        footerLbl.TextColor3 = Color3.fromRGB(130, 210, 165)
+        footerLbl.Font = Enum.Font.Arcade
+        footerLbl.TextSize = 10
+        footerLbl.ZIndex = 25
+
+        TweenService:Create(barFill, TweenInfo.new(2.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.new(1, 0, 1, 0)
+        }):Play()
 
         task.spawn(function()
-            for _ = 1, 90 do
-                task.spawn(function()
-                    pcall(function()
-                        local dot = Instance.new("Frame", bg)
-                        dot.Size = UDim2.new(0, 5, 0, 5)
-                        dot.BackgroundColor3 = Color3.new(1, 0, 0)
-                        dot.BorderSizePixel = 0
-                        dot.Position = UDim2.new(math.random(), 0, math.random(), 0)
-                        Instance.new("UICorner", dot)
-                        TweenService:Create(dot, TweenInfo.new(2, Enum.EasingStyle.Linear), {
-                            Position = UDim2.new(math.random(), 0, math.random(), 0),
-                            BackgroundTransparency = 1
-                        }):Play()
-                    end)
-                end)
+            local startT = tick()
+            while gui and gui.Parent do
+                local p = math.clamp(math.floor(((tick() - startT) / 2.7) * 100), 0, 100)
+                pctLbl.Text = "INITIALIZING SYSTEM... " .. tostring(p) .. "%"
+                if p >= 100 then break end
+                task.wait(0.05)
             end
         end)
 
-        local labels = {}
-        for _, code in utf8.codes("OBBY FOR UGC") do
-            local lb = Instance.new("TextLabel", tc)
-            lb.Size = UDim2.new(0, 26, 1, 0)
-            lb.BackgroundTransparency = 1
-            lb.Text = utf8.char(code)
-            lb.TextColor3 = Color3.new(1, 0, 0)
-            lb.Font = Enum.Font.GothamBold
-            lb.TextSize = 36
-            lb.TextTransparency = 1
-            lb.Position = UDim2.new(0, 0, 0, 60)
-            table.insert(labels, lb)
-        end
+        task.wait(2.7)
+        if not gui or not gui.Parent then return end
 
-        task.spawn(function()
-            for _, lb in ipairs(labels) do
-                TweenService:Create(lb, TweenInfo.new(0.4, Enum.EasingStyle.Back), {
-                    Position = UDim2.new(0, 0, 0, 0),
-                    TextTransparency = 0
-                }):Play()
-                task.wait(0.08)
-            end
-            TweenService:Create(sub, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
-        end)
+        TweenService:Create(leftShutter, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            Position = UDim2.fromScale(-0.5, 0)
+        }):Play()
+        TweenService:Create(rightShutter, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            Position = UDim2.fromScale(1, 0)
+        }):Play()
+        TweenService:Create(centerHolder, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            BackgroundTransparency = 1
+        }):Play()
+        TweenService:Create(fullBg, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            BackgroundTransparency = 1
+        }):Play()
 
-        task.wait(3)
+        task.wait(0.3)
         if gui and gui.Parent then gui:Destroy() end
     end)
 end
