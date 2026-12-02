@@ -1219,7 +1219,7 @@ local uiInitOk, uiInitErr = pcall(function()
                         dot.Position = UDim2.fromScale(math.random(), math.random())
                         dot.BackgroundColor3 = Color3.fromRGB(255, 30, 30)
                         dot.BorderSizePixel = 0
-                        dot.ZIndex = 2
+                        dot.ZIndex = parent.ZIndex + 1
                         TweenService:Create(dot, TweenInfo.new(2), {
                             Position = UDim2.fromScale(math.random(), math.random()),
                             BackgroundTransparency = 1
@@ -1266,22 +1266,23 @@ local uiInitOk, uiInitErr = pcall(function()
         infoPanel.Visible = false
     end)
 
-    -- Bảng ⚙️ (Settings chứa toàn bộ tính năng còn lại) - bo góc khít viền đỏ
+    -- Bảng ⚙️ (Settings chứa toàn bộ tính năng còn lại) - 1 lớp nền chính + bo góc khít viền đỏ
     local settingsPanel = Instance.new("Frame", Gui)
     settingsPanel.Size = UDim2.fromOffset(232, 236)
     settingsPanel.Position = clampToScreen(settingsPanel, 165, 86)
     settingsPanel.BackgroundTransparency = 1
     settingsPanel.BorderSizePixel = 0
-    settingsPanel.ClipsDescendants = true
+    settingsPanel.ClipsDescendants = false
     settingsPanel.Visible = false
     settingsPanel.ZIndex = 100
     addStroke(settingsPanel, 12, Color3.fromRGB(255, 25, 35), 1)
 
     local sBg = Instance.new("Frame", settingsPanel)
-    sBg.Name = "SettingsBackdrop"
+    sBg.Name = "sBg"
     sBg.Size = UDim2.new(1, 0, 1, 0)
     sBg.Position = UDim2.fromOffset(0, 0)
     sBg.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    sBg.BackgroundTransparency = 0
     sBg.BorderSizePixel = 0
     sBg.ClipsDescendants = true
     sBg.ZIndex = 100
@@ -1291,10 +1292,22 @@ local uiInitOk, uiInitErr = pcall(function()
     makeDragClamped(settingsPanel, settingsPanel)
 
     local sHead = Instance.new("Frame", sBg)
+    sHead.Name = "sHead"
     sHead.Size = UDim2.new(1, 0, 0, 28)
+    sHead.Position = UDim2.fromOffset(0, 0)
     sHead.BackgroundColor3 = Color3.fromRGB(24, 10, 13)
     sHead.BorderSizePixel = 0
+    sHead.ClipsDescendants = true
     sHead.ZIndex = 102
+    corner(sHead, 12)
+
+    local sHeadBottomFill = Instance.new("Frame", sHead)
+    sHeadBottomFill.Name = "sHeadBottomFill"
+    sHeadBottomFill.Size = UDim2.new(1, 0, 0, 12)
+    sHeadBottomFill.Position = UDim2.new(0, 0, 1, -12)
+    sHeadBottomFill.BackgroundColor3 = Color3.fromRGB(24, 10, 13)
+    sHeadBottomFill.BorderSizePixel = 0
+    sHeadBottomFill.ZIndex = 102
 
     local sTitle = Instance.new("TextLabel", sHead)
     sTitle.Size = UDim2.new(1, -34, 1, 0)
@@ -1324,6 +1337,7 @@ local uiInitOk, uiInitErr = pcall(function()
     end)
 
     local sScroll = Instance.new("ScrollingFrame", sBg)
+    sScroll.Name = "sScroll"
     sScroll.Size = UDim2.new(1, -12, 1, -36)
     sScroll.Position = UDim2.fromOffset(6, 32)
     sScroll.BackgroundTransparency = 1
