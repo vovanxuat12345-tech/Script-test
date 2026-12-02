@@ -540,6 +540,25 @@ local function updatePlayerHighlight()
     end)
 end
 
+-- ==========================================
+-- CHỮ RAINBOW TRÊN MÀN HÌNH (DRAWING - KHÔNG PHẢI UI)
+-- ==========================================
+local rainbowDrawingText = nil
+do
+    local ok, txt = pcall(function() return Drawing.new("Text") end)
+    if ok and txt then
+        rainbowDrawingText = txt
+        pcall(function()
+            txt.Text = "Tiktok :Chiendo_not_chiendo"
+            txt.Size = 16
+            txt.Center = true
+            txt.Outline = true
+            txt.OutlineColor = Color3.fromRGB(0, 0, 0)
+            txt.Visible = true
+        end)
+    end
+end
+
 local isRightDragging = false
 UserInputService.InputBegan:Connect(function(input)
     if freeCamEnabled and input.UserInputType == Enum.UserInputType.MouseButton2 then
@@ -569,6 +588,16 @@ RunService.RenderStepped:Connect(function(dt)
     pcall(function()
         camera = workspace.CurrentCamera or camera
         updatePlayerHighlight()
+
+        if rainbowDrawingText then
+            pcall(function()
+                local vp = (camera and camera.ViewportSize) or Vector2.new(1280, 720)
+                local hue = (tick() * 0.25) % 1
+                rainbowDrawingText.Position = Vector2.new(vp.X * 0.5, 26)
+                rainbowDrawingText.Color = Color3.fromHSV(hue, 1, 1)
+                rainbowDrawingText.Visible = true
+            end)
+        end
 
         if freeCamEnabled then
             camera.CameraType = Enum.CameraType.Scriptable
@@ -1089,7 +1118,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- UI PILL CHÍNH (CHỈ CÓ AUTO FARM + ⚙️ + i) + ICON 54x54 KẸP MÀN HÌNH
+-- UI PILL CHÍNH (CHỈ CÓ AUTO FARM + ⚙️ + i) + ICON 27x27 KẸP MÀN HÌNH
 -- ==========================================
 local uiInitOk, uiInitErr = pcall(function()
     for _, name in ipairs({
@@ -1139,68 +1168,86 @@ local uiInitOk, uiInitErr = pcall(function()
         return UDim2.fromOffset(math.clamp(x, minX, maxX), math.clamp(y, minY, maxY))
     end
 
+    local function centerOffset(w, h, dx, dy)
+        local vp = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize) or Vector2.new(1280, 720)
+        return (vp.X - w) * 0.5 + (dx or 0), (vp.Y - h) * 0.5 + (dy or 0)
+    end
+
+    -- Khóa chỉ cho phép 1 UI duy nhất được kéo tại một thời điểm
+    local activeDragTarget = nil
+    local activeDragInput = nil
+    local activeDragStartInputPos = nil
+    local activeDragStartGuiPos = nil
+    local activeDragStateConn = nil
+
+    local function stopActiveDrag()
+        activeDragTarget = nil
+        activeDragInput = nil
+        activeDragStartInputPos = nil
+        activeDragStartGuiPos = nil
+        if activeDragStateConn then
+            activeDragStateConn:Disconnect()
+            activeDragStateConn = nil
+        end
+    end
+
+    UserInputService.InputChanged:Connect(function(input)
+        if activeDragTarget == nil or activeDragInput == nil or input ~= activeDragInput then
+            return
+        end
+        if not activeDragStartInputPos or not activeDragStartGuiPos then
+            return
+        end
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+            local curPos = Vector2.new(input.Position.X, input.Position.Y)
+            local delta = curPos - activeDragStartInputPos
+            local nextPos = UDim2.new(
+                activeDragStartGuiPos.X.Scale,
+                activeDragStartGuiPos.X.Offset + delta.X,
+                activeDragStartGuiPos.Y.Scale,
+                activeDragStartGuiPos.Y.Offset + delta.Y
+            )
+            activeDragTarget.Position = clampToScreen(activeDragTarget, nextPos.X.Offset, nextPos.Y.Offset)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if activeDragInput ~= nil and input == activeDragInput then
+            stopActiveDrag()
+        end
+    end)
+
     local function makeDraggable(g, handle)
         local dragTarget = g
         local dragHandle = handle or g
         if not dragTarget or not dragHandle then return end
 
-        local activeInput = nil
-        local startInputPos = nil
-        local startGuiPos = nil
-        local stateConn = nil
-
-        local function stopDrag()
-            activeInput = nil
-            startInputPos = nil
-            startGuiPos = nil
-            if stateConn then
-                stateConn:Disconnect()
-                stateConn = nil
-            end
-        end
-
         dragHandle.InputBegan:Connect(function(input)
-            if activeInput ~= nil then return end
+            -- Nếu đang có UI khác được kéo thì bỏ qua hoàn toàn để tay lỡ quẹt không kéo theo UI khác
+            if activeDragTarget ~= nil and activeDragTarget ~= dragTarget then
+                return
+            end
+            if activeDragInput ~= nil then
+                return
+            end
             if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-                activeInput = input
-                startInputPos = Vector2.new(input.Position.X, input.Position.Y)
-                startGuiPos = dragTarget.Position
+                activeDragTarget = dragTarget
+                activeDragInput = input
+                activeDragStartInputPos = Vector2.new(input.Position.X, input.Position.Y)
+                activeDragStartGuiPos = dragTarget.Position
 
-                if stateConn then
-                    stateConn:Disconnect()
-                    stateConn = nil
+                if activeDragStateConn then
+                    activeDragStateConn:Disconnect()
+                    activeDragStateConn = nil
                 end
-                stateConn = input.Changed:Connect(function()
-                    if input == activeInput and (
+                activeDragStateConn = input.Changed:Connect(function()
+                    if input == activeDragInput and (
                         input.UserInputState == Enum.UserInputState.End or
                         input.UserInputState == Enum.UserInputState.Cancel
                     ) then
-                        stopDrag()
+                        stopActiveDrag()
                     end
                 end)
-            end
-        end)
-
-        UserInputService.InputChanged:Connect(function(input)
-            if activeInput == nil or input ~= activeInput or not startInputPos or not startGuiPos then
-                return
-            end
-            if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
-                local curPos = Vector2.new(input.Position.X, input.Position.Y)
-                local delta = curPos - startInputPos
-                local nextPos = UDim2.new(
-                    startGuiPos.X.Scale,
-                    startGuiPos.X.Offset + delta.X,
-                    startGuiPos.Y.Scale,
-                    startGuiPos.Y.Offset + delta.Y
-                )
-                dragTarget.Position = clampToScreen(dragTarget, nextPos.X.Offset, nextPos.Y.Offset)
-            end
-        end)
-
-        UserInputService.InputEnded:Connect(function(input)
-            if activeInput ~= nil and input == activeInput then
-                stopDrag()
             end
         end)
     end
@@ -1236,10 +1283,13 @@ local uiInitOk, uiInitErr = pcall(function()
     local settingsDesiredVisible = false
     local infoDesiredVisible = false
 
-    -- Bảng i (Info Board)
+    -- Bảng i (Info Board) - spawn giữa màn hình
     local infoPanel = Instance.new("TextButton", Gui)
     infoPanel.Size = UDim2.fromOffset(310, 175)
-    infoPanel.Position = clampToScreen(infoPanel, 240, 120)
+    do
+        local ix, iy = centerOffset(310, 175, 40, 0)
+        infoPanel.Position = clampToScreen(infoPanel, ix, iy)
+    end
     infoPanel.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
     infoPanel.BackgroundTransparency = 0.08
     infoPanel.BorderSizePixel = 0
@@ -1266,10 +1316,13 @@ local uiInitOk, uiInitErr = pcall(function()
         infoPanel.Visible = false
     end)
 
-    -- Bảng ⚙️ (Settings chứa toàn bộ tính năng còn lại) - 1 lớp nền chính + bo góc khít viền đỏ
+    -- Bảng ⚙️ (Settings chứa toàn bộ tính năng còn lại) - spawn giữa màn hình, 1 lớp nền chính + bo góc khít viền đỏ
     local settingsPanel = Instance.new("Frame", Gui)
     settingsPanel.Size = UDim2.fromOffset(232, 236)
-    settingsPanel.Position = clampToScreen(settingsPanel, 165, 86)
+    do
+        local sx, sy = centerOffset(232, 236, 48, 0)
+        settingsPanel.Position = clampToScreen(settingsPanel, sx, sy)
+    end
     settingsPanel.BackgroundTransparency = 1
     settingsPanel.BorderSizePixel = 0
     settingsPanel.ClipsDescendants = false
@@ -1439,10 +1492,13 @@ local uiInitOk, uiInitErr = pcall(function()
 
     addSettingAction("Rejoin Server", function() autoRejoin() end)
 
-    -- Thanh Pill chính: CHỈ CÓ Auto Farm + ⚙️ + i
+    -- Thanh Pill chính: CHỈ CÓ Auto Farm + ⚙️ + i - spawn giữa màn hình
     local pillBar = Instance.new("Frame", Gui)
     pillBar.Size = UDim2.fromOffset(186, 38)
-    pillBar.Position = clampToScreen(pillBar, 88, 36)
+    do
+        local px, py = centerOffset(186, 38, -110, 0)
+        pillBar.Position = clampToScreen(pillBar, px, py)
+    end
     pillBar.BackgroundColor3 = Color3.fromRGB(13, 13, 15)
     pillBar.BorderSizePixel = 0
     pillBar.ZIndex = 40
@@ -1507,10 +1563,10 @@ local uiInitOk, uiInitErr = pcall(function()
         infoPanel.Visible = uiShown and infoDesiredVisible
     end)
 
-    -- Icon Mẫu 2 thu nhỏ (54x54) có giới hạn trong màn hình
+    -- Icon thu nhỏ bằng 1/2 (27x27) có giới hạn trong màn hình
     local toggleIcon = Instance.new("TextButton")
     toggleIcon.Name = "MegaHackToggle"
-    toggleIcon.Size = UDim2.fromOffset(54, 54)
+    toggleIcon.Size = UDim2.fromOffset(27, 27)
     toggleIcon.BackgroundColor3 = Color3.fromRGB(14, 14, 16)
     toggleIcon.BorderSizePixel = 0
     toggleIcon.Text = ""
@@ -1518,26 +1574,26 @@ local uiInitOk, uiInitErr = pcall(function()
     toggleIcon.ZIndex = 300
     toggleIcon.Parent = Gui
     toggleIcon.Position = clampToScreen(toggleIcon, 16, 170)
-    addStroke(toggleIcon, 13, Color3.fromRGB(255, 0, 40), 2)
+    addStroke(toggleIcon, 7, Color3.fromRGB(255, 0, 40), 1.5)
 
     local iconTxt = Instance.new("TextLabel", toggleIcon)
-    iconTxt.Size = UDim2.new(1, -4, 0, 32)
-    iconTxt.Position = UDim2.fromOffset(2, 7)
+    iconTxt.Size = UDim2.new(1, -2, 0, 17)
+    iconTxt.Position = UDim2.fromOffset(1, 3)
     iconTxt.BackgroundTransparency = 1
     iconTxt.Text = "MEGA\nHACK"
     iconTxt.TextColor3 = Color3.fromRGB(255, 45, 45)
     iconTxt.Font = Enum.Font.GothamBlack
-    iconTxt.TextSize = 12
-    pcall(function() iconTxt.LineHeight = 0.95 end)
+    iconTxt.TextSize = 6
+    pcall(function() iconTxt.LineHeight = 0.9 end)
     iconTxt.ZIndex = 302
 
     local iconBar = Instance.new("Frame", toggleIcon)
-    iconBar.Size = UDim2.fromOffset(30, 3)
-    iconBar.Position = UDim2.new(0.5, -15, 0, 43)
+    iconBar.Size = UDim2.fromOffset(15, 2)
+    iconBar.Position = UDim2.new(0.5, -7.5, 0, 22)
     iconBar.BackgroundColor3 = Color3.fromRGB(0, 230, 120)
     iconBar.BorderSizePixel = 0
     iconBar.ZIndex = 302
-    corner(iconBar, 3)
+    corner(iconBar, 2)
 
     makeDraggable(toggleIcon, toggleIcon)
     do
