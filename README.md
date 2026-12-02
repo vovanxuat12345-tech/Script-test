@@ -593,7 +593,7 @@ RunService.RenderStepped:Connect(function(dt)
             pcall(function()
                 local vp = (camera and camera.ViewportSize) or Vector2.new(1280, 720)
                 local hue = (tick() * 0.25) % 1
-                rainbowDrawingText.Position = Vector2.new(vp.X * 0.5, 26)
+                rainbowDrawingText.Position = Vector2.new(vp.X * 0.5, 62)
                 rainbowDrawingText.Color = Color3.fromHSV(hue, 1, 1)
                 rainbowDrawingText.Visible = true
             end)
@@ -1492,11 +1492,11 @@ local uiInitOk, uiInitErr = pcall(function()
 
     addSettingAction("Rejoin Server", function() autoRejoin() end)
 
-    -- Thanh Pill chính: CHỈ CÓ Auto Farm + ⚙️ + i - spawn giữa màn hình
+    -- Thanh Pill chính: CHỈ CÓ Auto Farm + ⚙️ + i - thêm khoảng trống phía trên để dễ kéo
     local pillBar = Instance.new("Frame", Gui)
-    pillBar.Size = UDim2.fromOffset(186, 38)
+    pillBar.Size = UDim2.fromOffset(186, 48)
     do
-        local px, py = centerOffset(186, 38, -110, 0)
+        local px, py = centerOffset(186, 48, -110, 0)
         pillBar.Position = clampToScreen(pillBar, px, py)
     end
     pillBar.BackgroundColor3 = Color3.fromRGB(13, 13, 15)
@@ -1508,7 +1508,7 @@ local uiInitOk, uiInitErr = pcall(function()
 
     local farmBtn = Instance.new("TextButton", pillBar)
     farmBtn.Size = UDim2.fromOffset(112, 26)
-    farmBtn.Position = UDim2.fromOffset(6, 6)
+    farmBtn.Position = UDim2.fromOffset(6, 15)
     farmBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
     farmBtn.BorderSizePixel = 0
     farmBtn.Text = "Auto Farm"
@@ -1535,7 +1535,7 @@ local uiInitOk, uiInitErr = pcall(function()
 
     local btnGear = Instance.new("TextButton", pillBar)
     btnGear.Size = UDim2.fromOffset(26, 26)
-    btnGear.Position = UDim2.new(1, -58, 0, 6)
+    btnGear.Position = UDim2.new(1, -58, 0, 15)
     btnGear.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
     btnGear.BorderSizePixel = 0
     btnGear.Text = "⚙️"
@@ -1549,7 +1549,7 @@ local uiInitOk, uiInitErr = pcall(function()
 
     local btnInfo = Instance.new("TextButton", pillBar)
     btnInfo.Size = UDim2.fromOffset(26, 26)
-    btnInfo.Position = UDim2.new(1, -31, 0, 6)
+    btnInfo.Position = UDim2.new(1, -31, 0, 15)
     btnInfo.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
     btnInfo.BorderSizePixel = 0
     btnInfo.Text = "i"
@@ -1707,7 +1707,7 @@ local function createLoadingScreen()
             TweenService:Create(sub, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
         end)
 
-        task.wait(2.2)
+        task.wait(3)
         if gui and gui.Parent then gui:Destroy() end
     end)
 end
